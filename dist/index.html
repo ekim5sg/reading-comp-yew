@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reading Comprehension — Rust+WASM</title>
+  <style>
+    :root { --bg:#0b1420; --panel:#111a2a; --ink:#e7f0ff; --accent:#79c0ff; --muted:#a9b6cc; --evidence:#1c2f58; --evidenceRing:#79c0ff99; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 ui-rounded,system-ui,Segoe UI,Roboto,Arial; }
+    header { padding:16px 20px; background:linear-gradient(90deg,#0b1420,#102039); border-bottom:1px solid #1e2b45; }
+    h1 { margin:0; font-size:1.25rem; }
+    .app { max-width: 980px; margin: 24px auto; padding: 0 16px; }
+    .card { background:var(--panel); border:1px solid #1f2b44; border-radius:18px; padding:16px 18px; margin:16px 0; box-shadow:0 2px 10px rgba(0,0,0,.25);}
+    label { display:block; margin: 6px 0 2px; color:var(--muted); }
+    input, select, button, textarea { border-radius:12px; border:1px solid #253555; background:#0d1729; color:var(--ink); padding:10px 12px; }
+    button { cursor:pointer; }
+    .row { display:flex; gap:12px; flex-wrap:wrap; }
+    .row > * { flex:1 1 220px; }
+    .story p { margin: 8px 0; padding:8px 10px; border-radius:12px; }
+    .story h2 { margin: 2px 0 8px; font-size: 1.1rem; color: var(--accent); }
+    .q { margin-top:10px; }
+    .choices { display:grid; gap:8px; grid-template-columns:1fr; }
+    .choice { padding:10px 12px; border:1px solid #2b3c5e; border-radius:12px; background:#0c1526; }
+    .choice input { margin-right:8px; }
+    .correct { outline: 2px solid #3bd671; }
+    .incorrect { outline: 2px solid #ff6b6b; }
+    .score { font-weight:700; }
+    .tiny { color: var(--muted); font-size: 0.9rem; }
+    .pill { display:inline-block; padding:3px 10px; border-radius:999px; border:1px solid #2b3c5e; color:var(--muted); margin-right:8px;}
+    .link { color: var(--accent); text-decoration: underline; cursor:pointer; background:none; border:none; padding:0; }
+    .evidence { background: var(--evidence); box-shadow: 0 0 0 2px var(--evidenceRing) inset; }
+    .toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .chart-wrap { display:flex; align-items:center; gap:12px; }
+    #scoreChart { width: 320px; height: 120px; border-radius:12px; background:#0c1526; border:1px solid #2b3c5e; }
+    @media print {
+      header, .toolbar, .tiny, .link { display:none !important; }
+      body { background:white; color:black; }
+      .card { border: none; box-shadow:none; }
+    }
+  </style>
+<link rel="modulepreload" href="./reading-comp-yew-484ae1295b05f9b4.js" crossorigin="anonymous" integrity="sha384-kymyp5O1mGc+cnTJlVdghwSRZIY1PX9DHU78bn0eo19PNxxUA6Vv0Pg6yL2gu4Ug"><link rel="preload" href="./reading-comp-yew-484ae1295b05f9b4_bg.wasm" crossorigin="anonymous" integrity="sha384-oH09xHsldivcqcoInZmAhnZg+G8fq15IBN/TczVC2as7Md1McP5oVfoPwiwaUWgi" as="fetch" type="application/wasm"></head>
+<body>
+  <header><h1>📚 Reading Comprehension — Rust + WASM</h1></header>
+    <div class="app">
+    <!-- Added image -->
+    <img src="assets/images/students_reading.png" width="35%" alt="Students reading together" style="display:block; margin:12px 0 8px;" />
+
+    <!-- Media section: 1 MP4 + 2 MP3 -->
+    <div class="media">
+      <div class="card">
+        <h2 style="margin:0 0 8px; font-size:1.05rem; color:var(--accent);">Trailer</h2>
+        <video controls width="100%" poster="assets/images/students_reading.png" style="border-radius:12px; border:1px solid #2b3c5e; background:#000;">
+          <source src="assets/videos/The Story Buddies.mp4" type="video/mp4" />
+          Your browser does not support the video tag.
+        </video>
+        <div class="tiny" style="margin-top:6px;">
+          <a href="assets/videos/The Story Buddies.mp4" download>Download MP4</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 8px; font-size:1.05rem; color:var(--accent);">Main Theme (MP3)</h2>
+        <audio controls style="width:100%;">
+          <source src="assets/mp3s/Imagination Takes Flight.mp3" type="audio/mpeg" />
+          Your browser does not support the audio element.
+        </audio>
+        <div class="tiny" style="margin-top:6px;">
+          <a href="assets/mp3s/Imagination Takes Flight.mp3" download>Download MP3</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 8px; font-size:1.05rem; color:var(--accent);">Credits Theme (MP3)</h2>
+        <audio controls style="width:100%;">
+          <source src="assets/mp3s/Imagination Takes Flight Again.mp3" type="audio/mpeg" />
+          Your browser does not support the audio element.
+        </audio>
+        <div class="tiny" style="margin-top:6px;">
+          <a href="assets/mp3s/Imagination Takes Flight Again.mp3" download>Download MP3</a>
+        </div>
+      </div>
+    </div>  
+  <div id="root" class="app"></div>
+  <script type="module">import init from "./reading-comp-yew.js"; init();</script>
+
+<script type="module">
+import init, * as bindings from './reading-comp-yew-484ae1295b05f9b4.js';
+const wasm = await init({ module_or_path: './reading-comp-yew-484ae1295b05f9b4_bg.wasm' });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script></body>
+</html>
